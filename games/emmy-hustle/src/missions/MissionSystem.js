@@ -11,6 +11,7 @@ import { SPEECH_LAYOUT, placeSpeechBubble } from '../ui/speechPlacement.js';
 import gameState from '../state/GameState.js';
 import { getSaveManager } from '../state/saveSystem.js';
 import { FONT_FAMILY } from '../config.js';
+import { playSfx } from '../audio/gameAudio.js';
 
 // Connects the mission rules (MissionFlow) to the game: floating markers, the customer, the
 // package Emmy carries, the on-screen UI, the existing money system and the save file.
@@ -316,21 +317,28 @@ export default class MissionSystem {
     // Emmy stands still while the offer card is open
     this.player.inputLocked = state === STATES.OFFER;
 
-    if (state === STATES.OFFER) this.ui.showOffer(text);
-    else this.ui.hideOffer();
+    if (state === STATES.OFFER) {
+      this.ui.showOffer(text);
+      if (!quiet) playSfx('offer-open');
+    } else this.ui.hideOffer();
 
     switch (state) {
       case STATES.PICKUP:
         this.ui.setObjective(text.objectivePickup, 'pickup');
+        if (!quiet) playSfx('mission-accept');
         break;
       case STATES.DELIVER:
         this.ui.setObjective(text.objectiveDeliver, 'deliver');
-        if (!quiet) this.ui.showToast(text.collectedTitle, text.collectedBody, 'pickup', 2800);
+        if (!quiet) {
+          this.ui.showToast(text.collectedTitle, text.collectedBody, 'pickup', 2800);
+          playSfx('mission-pickup');
+        }
         break;
       case STATES.DONE:
         this.ui.setObjective(null);
         if (!quiet) {
           this.ui.showToast(text.doneTitle, text.doneBody, 'done', 3000);
+          playSfx('mission-complete'); // the reward sound plays on its own: no coin sound on top
           this.sayDeliveryResponse(unit);
           this.noteNewJob(unit, unlockedBefore);
         }
@@ -370,7 +378,10 @@ export default class MissionSystem {
   }
 
   declineOffer() {
-    this.offeringUnit()?.flow.decline();
+    const offering = this.offeringUnit();
+    if (!offering) return;
+    offering.flow.decline();
+    playSfx('ui-tap');
   }
 
   /* ----------------------------------------------------------- replays */

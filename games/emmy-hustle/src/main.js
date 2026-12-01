@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
 import './style.css';
 import BootScene from './scenes/BootScene.js';
+import IntroScene from './scenes/IntroScene.js';
 import GameScene from './scenes/GameScene.js';
+import audio from './audio/AudioManager.js';
 
 const config = {
   type: Phaser.AUTO,
@@ -24,10 +26,19 @@ const config = {
   input: { activePointers: 3 },
   disableContextMenu: true,
   banner: false,
-  scene: [BootScene, GameScene],
+  scene: [BootScene, IntroScene, GameScene],
 };
 
 const game = new Phaser.Game(config);
+
+// Hand Phaser's sound manager to the one shared audio layer. It adds no listeners of its own, plays
+// nothing yet, and is refused automatically for a game with no audio. A failure here must never stop
+// the game from starting, so it is logged and the rest of start-up carries on.
+try {
+  audio.attach(game);
+} catch (error) {
+  console.error('[Audio] Could not attach the audio layer to the game; continuing without it.', error);
+}
 
 // ---------------------------------------------------------------------------
 // Keep the canvas matched to the real screen size.
@@ -66,4 +77,5 @@ if (window.visualViewport) {
 // Handy for poking around in the browser console during development.
 if (import.meta.env.DEV) {
   window.__emmy = game;
+  window.__emmyAudio = audio;
 }

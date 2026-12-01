@@ -1,5 +1,6 @@
 import gameState from '../state/GameState.js';
 import { ECONOMY, FONT_FAMILY } from '../config.js';
+import { playCoin } from '../audio/gameAudio.js';
 
 // Simple collectible coins. They prove out the money/HUD loop now and the same
 // pattern (static group + overlap) will serve for deliveries, customers, etc.
@@ -46,6 +47,8 @@ export default class Coins {
     // Money and the "collected" mark change together, once per coin id. If the id
     // was somehow already collected, nothing is paid and no popup is shown.
     if (!gameState.collectCoin(coin.getData('coinId'), ECONOMY.coinValue)) return;
+
+    playCoin(); // one of three variations; silent if the audio is not available
 
     const popup = this.scene.add
       .text(x, y - 10, `+\u20A6${ECONOMY.coinValue}`, {

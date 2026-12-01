@@ -471,6 +471,413 @@ body {
   .joystick-knob { transition: none; }
 }
 
+/* ---------- Intro (title) screen ----------
+   Markup and behaviour: src/ui/IntroScreen.js. It sits over the LIVE world drawn by IntroScene
+   (the real Orisun Close), so the world is only tinted, never covered.
+   Layer order: game canvas < intro (90) < loading screen (100), so the loading screen can fade
+   away over it. The arrangement attribute (data-arrangement) uses the same rule as
+   src/startup/introLayout.js: "side" for landscape phones up to 480px tall, "stacked" otherwise. */
+.intro {
+  --brand-blue: #2d66b4;
+  --brand-cyan: #00ccff;
+  --intro-edge: rgba(12, 18, 44, 0.86);
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  padding: calc(var(--safe-top) + max(14px, 3vh)) calc(var(--safe-right) + 20px) calc(var(--safe-bottom) + max(18px, 4vh))
+    calc(var(--safe-left) + 20px);
+  color: var(--ice);
+  font-family: var(--font);
+  text-align: center;
+  touch-action: manipulation;
+  animation: intro-fade 0.18s ease-out backwards;
+}
+
+.intro.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease-out;
+}
+
+/* Darkens the top (for the title) and the bottom (for Play), and leaves the middle, where the plaza
+   and Emmy are, close to the world's real colours. A little warm light comes up from below. */
+.intro-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 90% 40% at 50% 100%, rgba(255, 176, 80, 0.16), transparent 70%),
+    linear-gradient(
+      180deg,
+      var(--intro-edge) 0%,
+      rgba(12, 18, 44, 0.66) 22%,
+      rgba(12, 18, 44, 0.16) 42%,
+      rgba(12, 18, 44, 0.12) 56%,
+      rgba(12, 18, 44, 0.62) 78%,
+      var(--intro-edge) 100%
+    );
+}
+
+.intro-settings {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--safe-top) + 10px); /* the settings panel is placed relative to this corner */
+  right: calc(var(--safe-right) + 12px);
+}
+
+.intro-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 540px);
+  height: 100%;
+  max-height: 900px;
+  align-self: center;
+  padding-top: 44px; /* clear of the settings button in the corner */
+}
+
+/* Visual order: title, credit, Emmy (centred in the free space), Play, notice. */
+.intro-title {
+  order: 1;
+  flex: none;
+  max-width: 100%;
+  font-size: clamp(2.2rem, min(13vw, 9vh), 4.8rem);
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: 0.02em;
+  text-wrap: balance;
+  color: #fff;
+  background: linear-gradient(180deg, #ffffff 0%, #e8f2ff 55%, #9ad8ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 3px 0 rgba(8, 12, 34, 0.7)) drop-shadow(0 0 22px rgba(0, 204, 255, 0.28));
+  animation: intro-rise 0.16s ease-out backwards;
+}
+
+/* A short gold underline: warm against the brand blue. */
+.intro-title::after {
+  content: "";
+  display: block;
+  width: 3.2rem;
+  height: 0.3rem;
+  margin: 0.55rem auto 0;
+  border-radius: 999px;
+  background: var(--gold);
+  box-shadow: 0 2px 0 rgba(8, 12, 34, 0.55);
+  -webkit-text-fill-color: initial;
+}
+
+.intro-brand {
+  order: 2;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  color: rgba(230, 239, 255, 0.86);
+  text-shadow: 0 2px 0 rgba(8, 12, 34, 0.75);
+  animation: intro-rise 0.16s ease-out 0.02s backwards;
+}
+
+.intro-brand::before,
+.intro-brand::after {
+  content: "";
+  width: 1.6rem;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--brand-cyan));
+}
+
+.intro-brand::after {
+  background: linear-gradient(90deg, var(--brand-cyan), transparent);
+}
+
+/* The slot Emmy is drawn into (src/ui/IntroScreen.js sizes his canvas to fit it). */
+.intro-stage {
+  order: 3;
+  flex: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(120px, 38vmin, 230px);
+  aspect-ratio: 1;
+  margin-block: auto;
+}
+
+/* A soft pool of light behind him: lifts his navy hoodie off the plaza without a hard badge. */
+.intro-stage::before {
+  content: "";
+  position: absolute;
+  inset: -14%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 46%,
+    rgba(255, 246, 220, 0.34) 0%,
+    rgba(150, 205, 255, 0.2) 42%,
+    transparent 70%
+  );
+  animation: intro-fade 0.18s ease-out backwards;
+}
+
+.intro-mascot {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transform: translateY(6px);
+  filter: drop-shadow(0 4px 0 rgba(8, 12, 34, 0.45));
+  transition:
+    opacity 0.16s ease-out,
+    transform 0.16s ease-out;
+}
+
+.intro-mascot.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.intro-play {
+  order: 4;
+  flex: none;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  width: min(100%, 320px);
+  min-height: 64px;
+  padding: 0 32px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 1.55rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 2px 0 rgba(8, 20, 60, 0.7);
+  background: linear-gradient(180deg, #4a98ec 0%, #2d66b4 55%, #24569b 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.4),
+    0 5px 0 #14306a,
+    0 0 0 3px rgba(0, 204, 255, 0.8),
+    0 14px 28px rgba(4, 8, 28, 0.55);
+  cursor: pointer;
+  touch-action: manipulation;
+  animation: intro-rise 0.16s ease-out 0.04s backwards;
+}
+
+/* A play arrow, drawn in CSS. */
+.intro-play::before {
+  content: "";
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0.5em 0 0.5em 0.82em;
+  border-color: transparent transparent transparent currentColor;
+  filter: drop-shadow(0 2px 0 rgba(8, 20, 60, 0.7));
+}
+
+@media (hover: hover) {
+  .intro-play:hover {
+    background: linear-gradient(180deg, #62adf5 0%, #3578c8 55%, #2a62ac 100%);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.5),
+      0 5px 0 #14306a,
+      0 0 0 3px #00ccff,
+      0 0 34px 4px rgba(0, 204, 255, 0.45),
+      0 14px 28px rgba(4, 8, 28, 0.55);
+    transform: translateY(-1px);
+  }
+}
+
+.intro-play:focus-visible {
+  outline: 4px solid #fff;
+  outline-offset: 5px;
+}
+
+.intro-play:active {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.3),
+    0 2px 0 #14306a,
+    0 0 0 3px rgba(0, 204, 255, 0.8),
+    0 8px 18px rgba(4, 8, 28, 0.5);
+}
+
+.intro-play:disabled {
+  pointer-events: none;
+  cursor: default;
+  filter: saturate(0.8) brightness(0.92);
+}
+
+.intro-notice {
+  order: 5;
+  flex: none;
+  max-width: 34ch;
+  margin-top: 14px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  text-wrap: balance;
+  color: var(--ice);
+  background: rgba(12, 18, 44, 0.78);
+  border: 1.5px solid rgba(255, 196, 61, 0.65);
+  animation: intro-rise 0.16s ease-out 0.04s backwards;
+}
+
+/* The existing settings panel, fully solid here so the title does not ghost through it. */
+.intro .settings-panel {
+  background: rgb(20, 24, 48);
+}
+
+.intro-notice[data-tone="info"] {
+  border-color: rgba(0, 204, 255, 0.6);
+}
+
+.intro-notice[hidden] {
+  display: none;
+}
+
+/* Landscape phones: Emmy on the left, the rest on the right. */
+.intro[data-arrangement="side"] {
+  --intro-edge: rgba(12, 18, 44, 0.8);
+}
+
+.intro[data-arrangement="side"] .intro-shade {
+  background:
+    linear-gradient(90deg, rgba(12, 18, 44, 0.2) 0%, rgba(12, 18, 44, 0.46) 42%, rgba(12, 18, 44, 0.84) 100%),
+    linear-gradient(180deg, rgba(12, 18, 44, 0.5) 0%, transparent 30%, transparent 70%, rgba(12, 18, 44, 0.5) 100%);
+}
+
+.intro[data-arrangement="side"] .intro-content {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.8fr) minmax(0, 1.25fr);
+  grid-template-rows: 1fr auto auto auto auto 1fr;
+  grid-template-areas:
+    "stage ."
+    "stage title"
+    "stage brand"
+    "stage play"
+    "stage notice"
+    "stage .";
+  justify-items: start;
+  align-items: center;
+  column-gap: 24px;
+  width: min(100%, 760px);
+  padding-top: 0;
+  text-align: left;
+}
+
+.intro[data-arrangement="side"] .intro-stage {
+  grid-area: stage;
+  justify-self: center;
+  width: clamp(96px, 64vh, 200px);
+  margin: 0;
+}
+
+.intro[data-arrangement="side"] .intro-title {
+  grid-area: title;
+  font-size: clamp(1.7rem, 9vh, 2.8rem);
+}
+
+.intro[data-arrangement="side"] .intro-title::after {
+  margin-left: 0;
+}
+
+.intro[data-arrangement="side"] .intro-brand {
+  grid-area: brand;
+  justify-content: flex-start;
+  margin-top: 6px;
+}
+
+.intro[data-arrangement="side"] .intro-brand::before,
+.intro[data-arrangement="side"] .intro-brand::after {
+  display: none;
+}
+
+.intro[data-arrangement="side"] .intro-play {
+  grid-area: play;
+  width: min(100%, 260px);
+  min-height: 52px;
+  margin-top: 14px;
+  font-size: 1.25rem;
+}
+
+.intro[data-arrangement="side"] .intro-notice {
+  grid-area: notice;
+  margin-top: 10px;
+  font-size: 0.78rem;
+}
+
+/* Tablets and desktops: a wider column, so the title sits on one line, and a larger Emmy. */
+@media (min-width: 700px) {
+  .intro-content {
+    width: min(100%, 720px);
+  }
+  .intro-stage {
+    width: clamp(120px, 30vmin, 230px);
+  }
+}
+
+/* Very small phones. */
+@media (max-width: 340px) {
+  .intro {
+    padding-left: calc(var(--safe-left) + 14px);
+    padding-right: calc(var(--safe-right) + 14px);
+  }
+  .intro-play {
+    font-size: 1.35rem;
+    padding: 0 20px;
+  }
+}
+
+@keyframes intro-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Entrance animations use `backwards`, never `both`: a held final frame would override the hover and
+   pressed movement of the buttons. */
+@keyframes intro-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Reduced motion: no entrance animation, no fades (IntroScreen also sets data-motion for this). */
+@media (prefers-reduced-motion: reduce) {
+  .intro,
+  .intro-title,
+  .intro-brand,
+  .intro-stage::before,
+  .intro-play,
+  .intro-notice { animation: none; }
+  .intro.is-leaving,
+  .intro-mascot { transition: none; }
+  .intro-play:hover,
+  .intro-play:active { transform: none; }
+}
+
+.intro[data-motion="reduced"],
+.intro[data-motion="reduced"] .intro-title,
+.intro[data-motion="reduced"] .intro-brand,
+.intro[data-motion="reduced"] .intro-stage::before,
+.intro[data-motion="reduced"] .intro-play,
+.intro[data-motion="reduced"] .intro-notice { animation: none; }
+
+.intro[data-motion="reduced"] .intro-mascot,
+.intro[data-motion="reduced"].is-leaving { transition: none; }
+
 /* ---------- Missions ---------- */
 
 /* The current objective, in the HUD column under the title bar */
@@ -941,4 +1348,77 @@ body {
   .mission-toast { transition: none; }
   .mission-replay { animation: none; }
   .mission-speech { animation: none; }
+}
+
+/* Settings: sound controls (on/off switch and two volume sliders). On short screens the panel
+   scrolls inside itself instead of running off the bottom. */
+.settings-panel {
+  max-height: calc(100vh - var(--safe-top) - var(--safe-bottom) - 84px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@supports (height: 100dvh) {
+  .settings-panel {
+    max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 84px);
+  }
+}
+
+.sound-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 8px;
+  padding: 0.4em 0.6em;
+  border-radius: 14px;
+  color: var(--ice);
+  background: rgba(111, 149, 255, 0.12);
+  border: 3px solid rgba(111, 149, 255, 0.4);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.sound-toggle[aria-checked="true"] {
+  color: #fff;
+  background: var(--royal);
+  border-color: var(--ice);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4);
+}
+
+.slider-row {
+  display: grid;
+  grid-template-columns: 4.6em 1fr 3em;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 6px;
+}
+
+.slider-name {
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.slider {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  accent-color: var(--gold);
+  touch-action: pan-y;
+}
+
+.slider-value {
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-panel[data-muted="true"] .slider-row {
+  opacity: 0.5;
 }

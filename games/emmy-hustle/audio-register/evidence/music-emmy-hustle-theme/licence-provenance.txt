@@ -1,0 +1,17 @@
+Emmy_Hustle_Loop_v4_96bpm.ogg: provenance statement
+
+Recorded from the project owner's message of 29 November 2026. This is a record of what the owner
+stated. It is NOT a licence document and it does not show that any third-party terms were checked.
+
+Stated by the project owner:
+  - The file is the official music created for Emmy's Hustle.
+  - Vocals and lyrics: generated using Speechma AI.
+  - Instrumental beat: created with Claude.
+  - Tempo: 96 BPM.
+  - Intended use: main theme and continuous gameplay background music.
+
+Not checked (nobody has verified any of this):
+  - Speechma AI's terms for the account or plan used (commercial use, ownership, attribution, restrictions).
+  - Anthropic's terms for the Claude account or plan used, as they apply to the instrumental beat.
+  - Whether the lyrics or the music resemble any existing work (no similarity check was done).
+  - No stock-library or third-party licence applies to this track, and none is claimed.

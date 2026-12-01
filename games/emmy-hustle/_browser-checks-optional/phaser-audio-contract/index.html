@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Phaser audio contract check (optional, not part of the game)</title>
+<style>
+  body { font: 14px/1.4 system-ui, sans-serif; margin: 16px; background: #14182c; color: #eef; }
+  button { font-size: 16px; padding: 10px 16px; margin: 8px 0; }
+  pre { white-space: pre-wrap; background: #0b0e1c; padding: 12px; border-radius: 6px; }
+  .PASS { color: #7fe38a; } .FAIL { color: #ff7b7b; font-weight: bold; } .INFO { color: #9fb4ff; }
+</style>
+</head>
+<body>
+<h1>Phaser audio contract check</h1>
+<p>Runs against the Phaser package installed in this project and the real <code>src/audio/AudioManager.js</code>.
+Nothing here is part of the game or the build. It uses no audio files (the sounds are generated in memory) and does not
+touch your saved settings or progress.</p>
+<p><b>Part 1</b> runs by itself when the page loads. <b>Part 2</b> needs a real tap or click (browsers only unlock audio after one):</p>
+<button id="go">Tap here to run Part 2 (unlock, playback, destroy)</button>
+<pre id="out">Starting...</pre>
+<script type="module" src="./contract.js"></script>
+</body>
+</html>

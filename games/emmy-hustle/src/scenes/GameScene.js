@@ -12,6 +12,7 @@ import MissionSystem from '../missions/MissionSystem.js';
 import { announceWelcome } from '../missions/welcomeMessages.js';
 import gameState from '../state/GameState.js';
 import settings from '../state/Settings.js';
+import { loadGameAudio } from '../audio/gameAudio.js';
 
 export default class GameScene extends Phaser.Scene {
   constructor() {
@@ -68,6 +69,14 @@ export default class GameScene extends Phaser.Scene {
     // Handy for testing in the browser console (development only).
     if (import.meta.env.DEV) window.__mission = this.missions;
 
+    // Audio is fetched now, after Play, in the background, so it can never delay start-up. A failure
+    // here is logged and the game carries on silently.
+    try {
+      this.audioLoader = loadGameAudio(this, { events: Phaser.Loader.Events, baseUrl: import.meta.env.BASE_URL });
+    } catch (error) {
+      console.warn('[Audio] Could not start loading the game audio; continuing without it.', error);
+    }
+
     this.scale.on(Phaser.Scale.Events.RESIZE, this.applyZoom, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.onShutdown, this);
   }
@@ -101,6 +110,7 @@ export default class GameScene extends Phaser.Scene {
   onShutdown() {
     this.scale.off(Phaser.Scale.Events.RESIZE, this.applyZoom, this);
     settings.off('joystick-side-changed', this.onJoystickSide);
+    if (this.audioLoader) this.audioLoader.dispose();
     if (this.missions) this.missions.destroy();
     if (this.settingsPanel) this.settingsPanel.destroy();
     if (this.joystick) this.joystick.destroy();

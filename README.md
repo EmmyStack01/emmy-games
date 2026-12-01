@@ -69,6 +69,21 @@ A simple static server is not identical to Cloudflare Pages. Always do a preview
 
 `npm run build` runs **both** test suites before building (see below), so a broken test stops a deploy.
 
+## Development build and release build (game audio)
+
+The game's sound files are still being sourced and approved, so there are two build commands.
+Run both from `games/emmy-hustle`:
+
+| Command | What it does | When to use it |
+| --- | --- | --- |
+| `npm run build` | The ordinary Vite build. It does **not** look at the audio files, so it works while sounds are missing or still awaiting approval. The game simply plays without any file that is not there. | Day-to-day development, and the root build (`npm run build` at the repository root runs this one). |
+| `npm run build:release` | Runs `npm run audio:check -- --strict` first and builds with Vite only if that passes. It fails, and builds nothing, unless all 9 audio files are in place, are OGG Vorbis and are **approved** in `audio-register/audio-register.json`. | The build you intend to publish once the audio is final. |
+
+`npm run audio:check` (without `--strict`) only reports what is in place and what is still awaiting.
+Use it any time to see where the audio stands. The root build, its tests and Cloudflare keep using
+the ordinary `npm run build`; `build:release` is a manual check before launch, not part of the
+automatic deploy.
+
 ## The root build
 
 ```bash
