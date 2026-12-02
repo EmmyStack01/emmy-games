@@ -1,0 +1,24 @@
+# Cloudflare Pages response headers. This file is copied to the root of dist/ by the build, which is
+# where Pages reads it (the Pages "Build output directory" is dist).
+#
+# Emmy's Hustle runs inside a frame in Vatar's game player, so the game page must say which sites may
+# frame it. Only the origins Vatar documents are listed (no wildcard), delivered with CSP frame-ancestors
+# as Vatar requires. X-Frame-Options is deliberately NOT set: it cannot name several origins, and
+# DENY / SAMEORIGIN would block Vatar. This policy has no other directives, so it restricts nothing
+# except who may frame the game.
+#
+# Two rules, so the game's front page and everything under it are covered whichever way Pages matches a
+# trailing slash:
+#   /emmy-hustle/    the game page itself
+#   /emmy-hustle/*   everything under /emmy-hustle/ (the page as /emmy-hustle/index.html, assets)
+# A request can match both rules. Pages then joins the two identical values with a comma, which browsers
+# treat as the same policy twice: the effect is unchanged. Keep the two values identical.
+#
+# The rules are limited to the game's own path, so the portal home page, the 404 page and any other game
+# are unaffected. There are no other security headers in this project at present; if some are added
+# later, add them as extra lines under the rule they belong to, and do not remove the policy below.
+/emmy-hustle/
+  Content-Security-Policy: frame-ancestors https://vatarverse.com https://www.vatarverse.com https://lagoslife.app https://www.lagoslife.app https://naijalife.app https://www.naijalife.app https://lagoslife.eliysites.com
+
+/emmy-hustle/*
+  Content-Security-Policy: frame-ancestors https://vatarverse.com https://www.vatarverse.com https://lagoslife.app https://www.lagoslife.app https://naijalife.app https://www.naijalife.app https://lagoslife.eliysites.com

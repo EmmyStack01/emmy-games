@@ -414,8 +414,9 @@
           if (released) return;
           var target = event && event.target;
           if (target && target !== window) {
-            // A resource failed. Only a failed script means the game cannot start.
-            if (target.tagName === 'SCRIPT') show('fatal');
+            // A resource failed. Only a failed script means the game cannot start, and a script marked
+            // data-optional (the Vatar SDK) is not needed to play, so its failure is ignored here.
+            if (target.tagName === 'SCRIPT' && !(target.hasAttribute && target.hasAttribute('data-optional'))) show('fatal');
             return;
           }
           // An error thrown by our own start-up code (not a browser or extension quirk).
@@ -441,6 +442,15 @@
         window.__emmyBootGuard = { release: release };
       })();
     </script>
+
+    <!--
+      Vatar Games SDK v1: the official script, loaded from Vatar and never copied into this project.
+      A plain classic script (the SDK needs that), async so it can never hold up the game, and marked
+      data-optional so the start-up guard above does not mistake a failed download for a game that
+      cannot start. src/vatar/vatar.js waits for it before calling Vatar.init(). Outside Vatar, offline
+      or blocked, the game simply plays without it.
+    -->
+    <script id="vatar-sdk" async data-optional src="https://lagoslife.app/sdk/vatar-games-v1.js"></script>
 
     <script type="module" src="/src/main.js"></script>
   </body>

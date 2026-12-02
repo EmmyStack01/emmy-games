@@ -4,6 +4,7 @@ import BootScene from './scenes/BootScene.js';
 import IntroScene from './scenes/IntroScene.js';
 import GameScene from './scenes/GameScene.js';
 import audio from './audio/AudioManager.js';
+import vatar from './vatar/vatar.js';
 
 const config = {
   type: Phaser.AUTO,
@@ -38,6 +39,16 @@ try {
   audio.attach(game);
 } catch (error) {
   console.error('[Audio] Could not attach the audio layer to the game; continuing without it.', error);
+}
+
+// Vatar (the Vatar Games SDK, loaded by its own tag in index.html). Started after the game and the audio
+// layer exist, and deliberately not waited for: outside Vatar, offline or with the SDK blocked it settles
+// on its own and the game plays exactly as before. start() never throws or rejects; the guard is a
+// second layer so nothing about Vatar can stop start-up.
+try {
+  vatar.start({ game, audio });
+} catch (error) {
+  console.warn('[Vatar] Could not start the Vatar connection; continuing without it.', error);
 }
 
 // ---------------------------------------------------------------------------
@@ -78,4 +89,5 @@ if (window.visualViewport) {
 if (import.meta.env.DEV) {
   window.__emmy = game;
   window.__emmyAudio = audio;
+  window.__emmyVatar = vatar;
 }
