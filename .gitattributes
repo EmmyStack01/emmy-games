@@ -1,0 +1,23 @@
+# Line endings that this project's tests require, pinned at the Git level so that EVERY checkout
+# (Windows, macOS, and Cloudflare Pages' Linux build) writes the same bytes, whatever the machine's
+# core.autocrlf / core.eol setting is.
+#
+# "text eol=crlf": Git stores the file with LF in the repository and writes CRLF into the working
+# tree on every operating system. "text eol=lf" is the same idea for a file that must stay LF.
+#
+# Without these rules Git for Windows (core.autocrlf=true) commits these files as LF and a Linux
+# checkout keeps them LF, which fails the tests below on Cloudflare while passing on Windows.
+#
+# If you add a test that depends on a file's line endings, add that file here too.
+
+# tests/bootScreenMarkup.test.js: "index.html must be CRLF throughout"
+games/emmy-hustle/index.html                text eol=crlf
+
+# tests/bootScreenMarkup.test.js and tests/introStyles.test.js: "style.css must be CRLF throughout"
+games/emmy-hustle/src/style.css             text eol=crlf
+
+# tests/audioWiring.test.js: "main.js keeps its Windows (CRLF) line endings"
+games/emmy-hustle/src/main.js               text eol=crlf
+
+# tests/bootScreenMarkup.test.js: "BootScene.js is LF" (so a Windows checkout must not turn it into CRLF)
+games/emmy-hustle/src/scenes/BootScene.js   text eol=lf
