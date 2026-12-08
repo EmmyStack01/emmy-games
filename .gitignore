@@ -9,3 +9,9 @@ dist/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Local secrets and local Cloudflare state for the purchase backend (never commit these)
+.dev.vars
+.dev.vars.*
+.wrangler/
+.d1-compat-*/
