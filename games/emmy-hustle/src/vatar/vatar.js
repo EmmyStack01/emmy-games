@@ -40,6 +40,9 @@ export const THEMES = Object.freeze(['dark', 'light']);
 export const MODES = Object.freeze(['live', 'test']);
 
 const SDK_METHODS = ['init', 'onPause', 'onResume', 'onTheme'];
+// Needed only by purchaseApi(). Deliberately NOT part of SDK_METHODS: an SDK without them still gets pause,
+// resume and theme handling exactly as before, it just cannot sell anything.
+const PURCHASE_METHODS = ['session', 'purchase', 'purchases', 'onPurchase'];
 const DEFAULT_WAIT_MS = 15000; // only a ceiling: waiting never blocks anything, and a failed download ends it at once
 const POLL_MS = 100;
 
@@ -247,6 +250,47 @@ export class VatarBridge {
         /* a listener's mistake must never reach the game or the SDK */
       }
     }
+  }
+
+  /* ------------------------------------------------------------ purchases */
+
+  /**
+   * The Vatar calls the purchase service needs, and nothing else, or null when purchases must not be used.
+   * It is null unless init() succeeded, the mode Vatar reported is a known one ("live" or "test"), and this
+   * SDK has all four purchase methods. The raw SDK object is never handed out: each function below reaches it
+   * through this bridge when it is CALLED, so after stop() they refuse. session() gives a fresh short-lived
+   * token to its caller and to nobody else: the bridge does not keep it, log it, or put it in getState().
+   *
+   *   session()          Vatar.session()     -> { session, exp }
+   *   purchase(id)       Vatar.purchase(id)  -> { purchaseId, productId }
+   *   purchases()        Vatar.purchases()   -> [{ purchaseId, productId }]
+   *   onPurchase(fn)     Vatar.onPurchase(fn) -> unsubscribe
+   */
+  purchaseApi() {
+    if (this.status !== STATUS.READY || !MODES.includes(this.modeValue)) return null;
+    const sdk = this.sdk;
+    if (!sdk || !PURCHASE_METHODS.every((name) => typeof sdk[name] === 'function')) return null;
+    const call = (method, ...args) => {
+      const live = this.sdk;
+      if (this.status !== STATUS.READY || !live || typeof live[method] !== 'function') {
+        return Promise.reject(Object.assign(new Error('Vatar is not available'), { code: 'not_framed' }));
+      }
+      return live[method](...args);
+    };
+    return Object.freeze({
+      session: () => call('session'),
+      purchase: (productId) => call('purchase', productId),
+      purchases: () => call('purchases'),
+      onPurchase: (fn) => {
+        const live = this.sdk;
+        if (this.status !== STATUS.READY || !live || typeof fn !== 'function') return noop;
+        try {
+          return live.onPurchase(fn);
+        } catch (_) {
+          return noop;
+        }
+      },
+    });
   }
 
   /* ----------------------------------------------------------- starting */

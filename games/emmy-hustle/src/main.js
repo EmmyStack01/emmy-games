@@ -5,6 +5,7 @@ import IntroScene from './scenes/IntroScene.js';
 import GameScene from './scenes/GameScene.js';
 import audio from './audio/AudioManager.js';
 import vatar from './vatar/vatar.js';
+import purchases from './vatar/purchases.js';
 
 const config = {
   type: Phaser.AUTO,
@@ -51,6 +52,15 @@ try {
   console.warn('[Vatar] Could not start the Vatar connection; continuing without it.', error);
 }
 
+// Vatar purchases: follows the Vatar connection above and does nothing at all until the game is running
+// inside Vatar. Ownership of the one product ("emmy_starter_outfit") comes only from the purchases
+// backend, never from the save. start() never throws or waits; the guard is a second layer, as above.
+try {
+  purchases.start({ vatar });
+} catch (error) {
+  console.warn('[Purchases] Could not start the purchases connection; continuing without it.', error);
+}
+
 // ---------------------------------------------------------------------------
 // Keep the canvas matched to the real screen size.
 // Mobile browsers often fire "resize" / "orientationchange" before the layout
@@ -90,4 +100,5 @@ if (import.meta.env.DEV) {
   window.__emmy = game;
   window.__emmyAudio = audio;
   window.__emmyVatar = vatar;
+  window.__emmyPurchases = purchases.consoleApi();
 }

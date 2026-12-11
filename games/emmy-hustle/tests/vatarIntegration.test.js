@@ -1056,10 +1056,23 @@ describe('wiring: index.html and main.js', () => {
       });
     const files = walk(GAME_DIR);
     assert.deepEqual(files.filter((f) => /vatar-games/i.test(path.basename(f))), [], 'no copy of the SDK file');
+    // The ONE file allowed to call fetch( is the purchases backend client. It sends the game's own two
+    // backend paths to the page's own server and nothing else: it has no web address in it at all and exactly
+    // one fetch( call (tests/purchases.test.js also checks what it sends). Every other file keeps the old rule.
+    const BACKEND_CLIENT = `${path.sep}src${path.sep}vatar${path.sep}purchases.js`;
     for (const file of files.filter((f) => f.includes(`${path.sep}src${path.sep}`) && f.endsWith('.js'))) {
       const text = fs.readFileSync(file, 'utf8');
+      const backendClient = file.endsWith(BACKEND_CLIENT);
       // Only index.html loads the SDK. No source file creates a script tag, fetches it, or imports it.
-      assert.doesNotMatch(text, /createElement\(\s*['"]script['"]|\bfetch\(|\bimport\(|from\s+['"]https?:/, `${file} must not load or embed the SDK`);
+      assert.doesNotMatch(
+        text,
+        backendClient ? /createElement\(\s*['"]script['"]|\bimport\(|from\s+['"]https?:/ : /createElement\(\s*['"]script['"]|\bfetch\(|\bimport\(|from\s+['"]https?:/,
+        `${file} must not load or embed the SDK`,
+      );
+      if (backendClient) {
+        assert.equal((text.match(/\bfetch\(/g) ?? []).length, 1, 'the backend client has exactly one fetch( call');
+        assert.doesNotMatch(text.replace(/\/\/.*$/gm, ''), /https?:\/\//i, 'the backend client names no web address: only same-origin paths');
+      }
       if (!file.endsWith(`${path.sep}vatar.js`)) assert.equal(text.includes('lagoslife.app/sdk'), false, `${file} must not name the SDK address`);
     }
     assert.doesNotMatch(read('package.json'), /vatar/i, 'no new dependency');
